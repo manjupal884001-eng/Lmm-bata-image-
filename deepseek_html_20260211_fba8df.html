@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Bata image's · Pinterest style</title>
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ---------- GLOBAL RESET / PINTEREST CLEAN ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #fff;
+            color: #111;
+            line-height: 1.4;
+            padding-bottom: 80px; /* space for bottom nav */
+        }
+
+        /* app container */
+        .app {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 12px 12px 0;
+        }
+
+        /* header minimal */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0 16px;
+        }
+        .app-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: #111;
+        }
+        .app-header span {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #555;
+        }
+
+        /* search bar clean */
+        .search-container {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        #searchInput {
+            width: 100%;
+            padding: 16px 18px;
+            font-size: 1.1rem;
+            border: 1px solid #ddd;
+            border-radius: 40px;
+            background-color: #f5f5f5;
+            transition: all 0.1s;
+            outline: none;
+        }
+        #searchInput:focus {
+            background-color: #fff;
+            border-color: #aaa;
+        }
+
+        /* ---------- MASONRY GRID – PINTEREST PERFECT ---------- */
+        .masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* mobile 2 cols */
+            gap: 16px;
+        }
+
+        /* tablet */
+        @media (min-width: 600px) {
+            .masonry-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 18px;
+            }
+        }
+        /* desktop */
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 20px;
+            }
+        }
+
+        /* ----- CARD – CLEAN, READABLE, NO LONG TEXT ----- */
+        .media-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: transform 0.1s;
+            border: 1px solid #f0f0f0;
+            break-inside: avoid;
+        }
+
+        .media-preview {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1.2; /* natural pinterest ratio */
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .media-preview img,
+        .media-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none; /* click opens modal */
+        }
+
+        /* badge : PHOTO / VIDEO + play icon */
+        .media-badge {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.3px;
+            z-index: 2;
+        }
+        .media-badge i {
+            font-size: 0.8rem;
+        }
+
+        /* bottom overlay bar – like, save, download ALWAYS VISIBLE */
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: white;
+            border-top: 1px solid #f0f0f0;
+            width: 100%;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #444;
+            padding: 8px 6px;
+            border-radius: 30px;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+        .action-btn i {
+            font-size: 1.2rem;
+        }
+        .action-btn:hover {
+            background: #f0f0f0;
+        }
+        /* photographer name – small minimal */
+        .photographer {
+            font-size: 0.75rem;
+            color: #777;
+            padding: 0 16px 12px;
+            margin-top: -6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* NO long titles, NO description blocks – only photographer */
+
+        /* ---------- BOTTOM STICKY NAVBAR ---------- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: white;
+            border-top: 1px solid #eaeaea;
+            padding: 8px 0 18px;
+            box-shadow: 0 -2px 12px rgba(0,0,0,0.02);
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            font-size: 0.8rem;
+            color: #777;
+            gap: 4px;
+            padding: 6px 14px;
+            border-radius: 40px;
+            transition: 0.1s;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .nav-item i {
+            font-size: 1.5rem;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: #be2e3e;
+        }
+        .nav-item span {
+            font-size: 0.75rem;
+        }
+
+        /* ---------- MODAL – VIDEO / FULLSCREEN CLEAN ---------- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-content {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-video {
+            width: 100%;
+            background: black;
+        }
+        .modal-video video {
+            width: 100%;
+            max-height: 50vh;
+            object-fit: contain;
+            background: black;
+            display: block;
+        }
+        .modal-info {
+            padding: 24px 20px;
+            background: white;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 20px;
+            margin-top: 16px;
+        }
+        .modal-actions .action-btn {
+            background: #f2f2f2;
+            padding: 12px 18px;
+            border-radius: 40px;
+            font-size: 1rem;
+        }
+        .close-modal {
+            margin-left: auto;
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 6px 16px;
+        }
+
+        /* saved remove btn */
+        .remove-saved {
+            background: #ffe8e8;
+            color: #b00020;
+            border-radius: 30px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border: none;
+        }
+
+        /* empty state */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 48px 16px;
+            color: #888;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- dynamic header / search bar appears only on home/trend/search -->
+        <div id="dynamicHeader"></div>
+        <!-- main content grid (masonry) -->
+        <div id="contentGrid" class="masonry-grid"></div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION – STICKY, CLEAN -->
+    <div class="bottom-nav">
+        <button class="nav-item active" data-page="home"><i class="fas fa-home"></i><span>Home</span></button>
+        <button class="nav-item" data-page="search"><i class="fas fa-search"></i><span>Search</span></button>
+        <button class="nav-item" data-page="trending"><i class="fas fa-fire"></i><span>Trending</span></button>
+        <button class="nav-item" data-page="saved"><i class="fas fa-bookmark"></i><span>Saved</span></button>
+        <button class="nav-item" data-page="downloads"><i class="fas fa-download"></i><span>Downloads</span></button>
+    </div>
+
+    <!-- MODAL (video player + clean below) -->
+    <div id="mediaModal" class="modal">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:flex-end; background:black;">
+                <button class="close-modal" id="closeModalBtn" style="color:white;">&times;</button>
+            </div>
+            <div class="modal-video" id="modalVideoContainer"></div>
+            <div class="modal-info" id="modalInfo"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ---------- CONFIG ----------
+            const APP_NAME = "Bata image's";
+            const PEXELS_API_KEY = "sPAXsY941er0b6drjVyxfMswFpDejIdHX8A0GD5sGLpDE1fb8bNUfrHD";
+
+            // ---------- GLOBAL STATE ----------
+            let currentPage = 'home';
+            let currentQuery = 'nature'; // default home feed
+            let searchTimeout;
+            let allMedia = []; // for home/trend/search results
+            // SAVED system (localStorage)
+            let savedItems = [];
+
+            // Load saved from localStorage
+            function loadSaved() {
+                try {
+                    const stored = localStorage.getItem('bata_saved_items');
+                    if (stored) savedItems = JSON.parse(stored);
+                    else savedItems = [];
+                } catch (e) {
+                    savedItems = [];
+                }
+            }
+            function saveToLocal() {
+                localStorage.setItem('bata_saved_items', JSON.stringify(savedItems));
+            }
+
+            // ---------- DOWNLOAD SYSTEM (fetch+blob) 100% WORKING ----------
+            async function downloadFile(url, filename) {
+                try {
+                    const res = await fetch(url, { mode: 'cors' });
+                    const blob = await res.blob();
+                    const blobURL = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobURL;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(blobURL);
+                } catch (e) {
+                    alert('Download failed, try again');
+                }
+            }
+
+            // ---------- API FETCH (photo + video mixed) ----------
+            async function fetchMedia(query, type = 'mixed') {
+                // use curated for home/trending
+                let url;
+                if (currentPage === 'trending') {
+                    url = 'https://api.pexels.com/v1/curated?per_page=30';
+                } else {
+                    if (!query) query = 'nature';
+                    url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=30`;
+                }
+                // also fetch videos separately
+                let videoUrl;
+                if (currentPage === 'trending') {
+                    videoUrl = 'https://api.pexels.com/videos/popular?per_page=20';
+                } else {
+                    videoUrl = `https://api.pexels.com/videos/search?query=${encodeURIComponent(query)}&per_page=20`;
+                }
+
+                try {
+                    const [photoRes, videoRes] = await Promise.all([
+                        fetch(url, { headers: { Authorization: PEXELS_API_KEY } }),
+                        fetch(videoUrl, { headers: { Authorization: PEXELS_API_KEY } })
+                    ]);
+
+                    const photoData = await photoRes.json();
+                    const videoData = await videoRes.json();
+
+                    let photos = photoData.photos || [];
+                    let videos = videoData.videos || [];
+
+                    // map photos
+                    const photoItems = photos.map(p => ({
+                        id: `p-${p.id}`,
+                        type: 'photo',
+                        url: p.src.original,
+                        preview: p.src.large2x || p.src.large,
+                        photographer: p.photographer,
+                        photographer_url: p.photographer_url,
+                        alt: p.alt || 'photo'
+                    }));
+
+                    // map videos – use first video file
+                    const videoItems = videos.map(v => {
+                        let videoFile = v.video_files?.find(f => f.quality === 'hd') || v.video_files?.[0];
+                        return {
+                            id: `v-${v.id}`,
+                            type: 'video',
+                            url: videoFile?.link || '',
+                            preview: v.image || '',
+                            photographer: v.user?.name || 'Video creator',
+                            videoFiles: v.video_files,
+                            thumbnail: v.image
+                        };
+                    }).filter(v => v.url);
+
+                    // mix: interleave for rich feed
+                    let mixed = [];
+                    const max = Math.max(photoItems.length, videoItems.length);
+                    for (let i = 0; i < max; i++) {
+                        if (i < photoItems.length) mixed.push(photoItems[i]);
+                        if (i < videoItems.length) mixed.push(videoItems[i]);
+                    }
+                    return mixed;
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            // ---------- RENDER MASONRY GRID (minimal text, NO long captions) ----------
+            function renderGrid(mediaArray) {
+                const grid = document.getElementById('contentGrid');
+                if (!mediaArray || mediaArray.length === 0) {
+                    grid.innerHTML = '<div class="empty-state"><i class="fas fa-images" style="font-size:2.5rem; margin-bottom:12px;"></i><br />No content · try another search</div>';
+                    return;
+                }
+
+                let html = '';
+                mediaArray.forEach(item => {
+                    const isVideo = item.type === 'video';
+                    const isSaved = savedItems.some(s => s.id === item.id);
+                    const badgeIcon = isVideo ? 'fa-video' : 'fa-camera';
+                    const badgeText = isVideo ? 'VIDEO' : 'PHOTO';
+                    const previewUrl = isVideo ? (item.preview || item.thumbnail) : item.preview;
+                    // photographer short
+                    const photographerName = item.photographer || 'Pexels';
+                    
+                    html += `<div class="media-card" data-id="${item.id}" data-type="${item.type}" data-url="${item.url}" data-preview="${previewUrl}" data-photographer="${photographerName}">`;
+                    html += `<div class="media-preview" onclick="window.openMediaModal('${item.id}')">`;
+                    html += `<div class="media-badge"><i class="fas ${badgeIcon}"></i>${badgeText}</div>`;
+                    if (isVideo) {
+                        html += `<video src="${item.url}" poster="${previewUrl}" muted playsinline></video>`;
+                        // extra play icon overlay for clarity
+                        html += `<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,0.6); border-radius:50%; width:44px; height:44px; display:flex; align-items:center; justify-content:center;"><i class="fas fa-play" style="color:white; font-size:1.3rem;"></i></div>`;
+                    } else {
+                        html += `<img src="${previewUrl}" alt="photo" loading="lazy" crossorigin="anonymous">`;
+                    }
+                    html += `</div>`; // close media-preview
+
+                    // bottom bar : like, save, download (ALWAYS VISIBLE)
+                    html += `<div class="card-actions">`;
+                    html += `<button class="action-btn like-btn" onclick="alert('❤️ liked (demo)');"><i class="far fa-heart"></i></button>`;
+                    // save button dynamic
+                    if (isSaved) {
+                        html += `<button class="action-btn save-btn" data-id="${item.id}" onclick="window.toggleSave('${item.id}')" style="color:#be2e3e;"><i class="fas fa-bookmark"></i><span>Saved</span></button>`;
+                    } else {
+                        html += `<button class="action-btn save-btn" data-id="${item.id}" onclick="window.toggleSave('${item.id}')"><i class="far fa-bookmark"></i><span>Save</span></button>`;
+                    }
+                    html += `<button class="action-btn download-btn" onclick="window.downloadMedia('${item.id}')"><i class="fas fa-download"></i></button>`;
+                    html += `</div>`;
+                    // photographer small, no long text
+                    html += `<div class="photographer"><i class="fas fa-user-circle"></i> ${photographerName.substring(0, 20)}</div>`;
+                    html += `</div>`;
+                });
+                grid.innerHTML = html;
+            }
+
+            // ---------- SAVE TOGGLE (CRITICAL fix) ----------
+            window.toggleSave = function(itemId) {
+                // find item from allMedia
+                let mediaItem = allMedia.find(m => m.id === itemId);
+                if (!mediaItem) return;
+
+                const exists = savedItems.findIndex(s => s.id === itemId);
+                if (exists >= 0) {
+                    savedItems.splice(exists, 1);
+                } else {
+                    // store minimal required
+                    const saveObj = {
+                        id: mediaItem.id,
+                        type: mediaItem.type,
+                        url: mediaItem.url,
+                        preview: mediaItem.preview || mediaItem.thumbnail || mediaItem.url,
+                        photographer: mediaItem.photographer || 'creator'
+                    };
+                    savedItems.push(saveObj);
+                }
+                saveToLocal();
+                // refresh current view if on saved, else update button states
+                if (currentPage === 'saved') {
+                    showSavedPage();
+                } else {
+                    // re-render same page to reflect save icon
+                    renderGrid(allMedia);
+                }
+            };
+
+            // ---------- DOWNLOAD WRAPPER ----------
+            window.downloadMedia = async function(itemId) {
+                let item;
+                if (currentPage === 'saved') {
+                    item = savedItems.find(s => s.id === itemId);
+                } else {
+                    item = allMedia.find(m => m.id === itemId);
+                }
+                if (!item) return;
+                let url = item.url;
+                let ext = item.type === 'video' ? '.mp4' : '.jpg';
+                let filename = `bata-${item.id}${ext}`;
+                await downloadFile(url, filename);
+            };
+
+            // ---------- MODAL OPEN (video player) ----------
+            window.openMediaModal = function(itemId) {
+                let item = allMedia.find(m => m.id === itemId);
+                if (!item) item = savedItems.find(s => s.id === itemId);
+                if (!item || item.type !== 'video') return; // only video modal (photo click no modal for simplicity)
+                
+                const modal = document.getElementById('mediaModal');
+                const videoContainer = document.getElementById('modalVideoContainer');
+                const modalInfo = document.getElementById('modalInfo');
+                
+                videoContainer.innerHTML = `<video src="${item.url}" controls autoplay style="width:100%; max-height:60vh;"></video>`;
+                const isSaved = savedItems.some(s => s.id === item.id);
+                const saveIcon = isSaved ? 'fas' : 'far';
+                const saveText = isSaved ? 'Saved' : 'Save';
+                
+                modalInfo.innerHTML = `
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="font-size:1.2rem; font-weight:600;">${item.photographer || 'Video'}</span>
+                        <button class="close-modal" onclick="document.getElementById('mediaModal').style.display='none'" style="background:none; border:none; font-size:1.8rem;">&times;</button>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="action-btn"><i class="far fa-heart"></i> Like</button>
+                        <button class="action-btn" onclick="window.toggleSave('${item.id}'); this.innerHTML=this.innerHTML.includes('Save')?'<i class=\'fas fa-bookmark\'></i> Saved':'<i class=\'far fa-bookmark\'></i> Save'"><i class="${saveIcon} fa-bookmark"></i> ${saveText}</button>
+                        <button class="action-btn" onclick="window.downloadMedia('${item.id}')"><i class="fas fa-download"></i> Download</button>
+                    </div>
+                `;
+                modal.style.display = 'flex';
+            };
+
+            // ---------- PAGE RENDER LOGIC ----------
+            async function loadHome() {
+                currentPage = 'home';
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.querySelector('[data-page="home"]').classList.add('active');
+                document.getElementById('dynamicHeader').innerHTML = `<div class="app-header"><h1>${APP_NAME}</h1><span>for you</span></div><div class="search-container"><input type="text" id="searchInput" placeholder="Search photos & videos..." value=""></div>`;
+                allMedia = await fetchMedia('nature');
+                renderGrid(allMedia);
+                attachSearchListener();
+            }
+
+            async function loadSearch() {
+                currentPage = 'search';
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.querySelector('[data-page="search"]').classList.add('active');
+                document.getElementById('dynamicHeader').innerHTML = `<div class="app-header"><h1>Search</h1></div><div class="search-container"><input type="text" id="searchInput" placeholder="min 2 letters..." autofocus></div>`;
+                // show empty or previous search
+                allMedia = [];
+                renderGrid([]);
+                attachSearchListener();
+            }
+
+            async function loadTrending() {
+                currentPage = 'trending';
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.querySelector('[data-page="trending"]').classList.add('active');
+                document.getElementById('dynamicHeader').innerHTML = `<div class="app-header"><h1>🔥 Trending</h1></div>`;
+                allMedia = await fetchMedia('', 'trending');
+                renderGrid(allMedia);
+            }
+
+            // SAVED PAGE – MASONRY, REMOVE OPTION, DOWNLOAD ETC.
+            function showSavedPage() {
+                currentPage = 'saved';
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.querySelector('[data-page="saved"]').classList.add('active');
+                document.getElementById('dynamicHeader').innerHTML = `<div class="app-header"><h1>🔖 Saved</h1><span>${savedItems.length} items</span></div>`;
+                // render saved items in masonry
+                const grid = document.getElementById('contentGrid');
+                if (savedItems.length === 0) {
+                    grid.innerHTML = '<div class="empty-state"><i class="fas fa-bookmark" style="font-size:2.5rem;"></i><br />No saved items yet</div>';
+                    return;
+                }
+                let html = '';
+                savedItems.forEach(item => {
+                    const isVideo = item.type === 'video';
+                    const badgeIcon = isVideo ? 'fa-video' : 'fa-camera';
+                    const badgeText = isVideo ? 'VIDEO' : 'PHOTO';
+                    html += `<div class="media-card" data-id="${item.id}">`;
+                    html += `<div class="media-preview" onclick="${isVideo ? 'window.openMediaModal(\''+item.id+'\')' : ''}">`;
+                    html += `<div class="media-badge"><i class="fas ${badgeIcon}"></i>${badgeText}</div>`;
+                    if (isVideo) {
+                        html += `<video src="${item.url}" poster="${item.preview}" muted playsinline></video><div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,0.6); border-radius:50%; width:44px; height:44px; display:flex; align-items:center; justify-content:center;"><i class="fas fa-play" style="color:white;"></i></div>`;
+                    } else {
+                        html += `<img src="${item.preview}" loading="lazy">`;
+                    }
+                    html += `</div>`;
+                    html += `<div class="card-actions">`;
+                    html += `<button class="action-btn"><i class="far fa-heart"></i></button>`;
+                    html += `<button class="action-btn remove-saved" onclick="window.toggleSave('${item.id}'); showSavedPage();"><i class="fas fa-trash-alt"></i> Remove</button>`;
+                    html += `<button class="action-btn download-btn" onclick="window.downloadMedia('${item.id}')"><i class="fas fa-download"></i></button>`;
+                    html += `</div>`;
+                    html += `<div class="photographer">${item.photographer || 'saved'}</div>`;
+                    html += `</div>`;
+                });
+                grid.innerHTML = html;
+            }
+
+            // DOWNLOADS page (just show saved items with download hint)
+            function showDownloadsPage() {
+                currentPage = 'downloads';
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.querySelector('[data-page="downloads"]').classList.add('active');
+                document.getElementById('dynamicHeader').innerHTML = `<div class="app-header"><h1>⬇️ Downloads</h1><span>tap ↓ to save</span></div>`;
+                // reuse saved items but display as downloadable
+                const grid = document.getElementById('contentGrid');
+                if (savedItems.length === 0) {
+                    grid.innerHTML = '<div class="empty-state">No saved items to download</div>';
+                    return;
+                }
+                let html = '';
+                savedItems.forEach(item => {
+                    html += `<div class="media-card">`;
+                    html += `<div class="media-preview">`;
+                    html += `<img src="${item.preview}" loading="lazy">`;
+                    html += `</div>`;
+                    html += `<div class="card-actions" style="justify-content:center;">`;
+                    html += `<button class="action-btn" onclick="window.downloadMedia('${item.id}')"><i class="fas fa-download"></i> Download ${item.type}</button>`;
+                    html += `</div>`;
+                    html += `</div>`;
+                });
+                grid.innerHTML = html;
+            }
+
+            // ---------- SEARCH DEBOUNCE 500ms ----------
+            function attachSearchListener() {
+                const searchInput = document.getElementById('searchInput');
+                if (!searchInput) return;
+                searchInput.addEventListener('input', function(e) {
+                    clearTimeout(searchTimeout);
+                    const val = e.target.value.trim();
+                    if (val.length >= 2) {
+                        searchTimeout = setTimeout(async () => {
+                            currentPage = 'search';
+                            allMedia = await fetchMedia(val);
+                            renderGrid(allMedia);
+                        }, 500);
+                    } else if (val.length === 0 && currentPage === 'search') {
+                        // clear grid
+                        allMedia = [];
+                        renderGrid([]);
+                    }
+                });
+            }
+
+            // ---------- NAVIGATION BIND ----------
+            function initNavigation() {
+                document.querySelectorAll('.nav-item').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const page = btn.dataset.page;
+                        if (page === 'home') loadHome();
+                        if (page === 'search') loadSearch();
+                        if (page === 'trending') loadTrending();
+                        if (page === 'saved') { showSavedPage(); }
+                        if (page === 'downloads') showDownloadsPage();
+                    });
+                });
+                // close modal
+                document.getElementById('closeModalBtn').addEventListener('click', ()=>{
+                    document.getElementById('mediaModal').style.display = 'none';
+                });
+                window.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('modal')) {
+                        document.getElementById('mediaModal').style.display = 'none';
+                    }
+                });
+            }
+
+            // ---------- BOOTSTRAP ----------
+            loadSaved();
+            initNavigation();
+            loadHome(); // default home
+
+            // expose to global for onclick
+            window.showSavedPage = showSavedPage;
+        })();
+    </script>
+</body>
+</html>
